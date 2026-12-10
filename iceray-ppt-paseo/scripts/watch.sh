@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# 守候一个 paseo agent 直到它真正停下（自动处理 429 退避续做与流卡死打断）。
+# 守候一个 paseo agent 直到它真正停下（自动处理 429 退避续做、流卡死打断、共享会话保护）。
+# 参考自 fable5.2-working-paseo/scripts/watch.sh。
 # 用法: watch.sh <agent-id> [--send <消息文件>]
 # 退出码:
 #   0  做完（idle，或卡死打断但已有完整汇报）
@@ -18,6 +19,7 @@ if [ $# -gt 0 ]; then
   [ -s "$send_file" ] || { echo "消息文件不存在或为空: $send_file" >&2; exit 64; }
 fi
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MAX_NUDGES="${IP_MAX_NUDGES:-8}"
 WAIT_TIMEOUT="${IP_WAIT_TIMEOUT:-3600}"
 POLL="${IP_POLL:-300}"
@@ -31,32 +33,11 @@ logs()      { paseo logs "$id" "$@" 2>/dev/null; }
 progress()  { logs | sort -u | cksum; }
 last_text() { logs --filter text --tail 1; }
 
-check_not_shared() {
-  local prov PH AG rec sid caller_sid crec
-  prov="$(paseo inspect "$id" --json 2>/dev/null | jq -r '.Provider // empty' 2>/dev/null || true)"
-  [ "$prov" = "claude" ] || return 0
-  PH="${PASEO_HOME:-$HOME/.paseo}"
-  AG="$PH/agents"
-  [ -d "$AG" ] || return 0
-  rec="$(ls "$AG"/*/"$id"*.json 2>/dev/null | head -1 || true)"
-  [ -n "$rec" ] || return 0
-  sid="$(jq -r '.persistence.sessionId // empty' "$rec" 2>/dev/null || true)"
-  [ -n "$sid" ] || return 0
-  caller_sid="${CLAUDE_CODE_SESSION_ID:-}"
-  if [ -z "$caller_sid" ] && [ -n "${PASEO_AGENT_ID:-}" ]; then
-    crec="$(ls "$AG"/*/"$PASEO_AGENT_ID"*.json 2>/dev/null | head -1 || true)"
-    [ -n "$crec" ] && caller_sid="$(jq -r '.persistence.sessionId // empty' "$crec" 2>/dev/null || true)"
-  fi
-  if [ -n "$caller_sid" ] && [ "$sid" = "$caller_sid" ]; then
-    return 1
-  fi
-  return 0
-}
-
 send() {
   local before i
-  if ! check_not_shared; then
-    msg="拒绝发送：agent $id 与主脑共用 Claude 会话"
+  if [ "$(paseo inspect "$id" --json 2>/dev/null | jq -r '.Provider // empty' 2>/dev/null || true)" = "claude" ] \
+     && ! bash "$SCRIPT_DIR/check-session.sh" "$id" >&2; then
+    msg="拒绝发送：agent $id 与主驾或别的 agent 共用 Claude 会话"
     report 2 SHARED_SESSION
   fi
   before="$(logs | cksum)"

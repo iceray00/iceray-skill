@@ -40,6 +40,9 @@ ls -l "$CFG/skills/iceray-ppt-paseo/SKILL.md"
 
 # 在临时目录跑一次预检（[FAIL] 表示缺关键依赖，[info] 为可选工具提示）
 d="$(mktemp -d)" && bash "$SK/scripts/init.sh" "$d"; rm -rf "$d"
+
+# 会话共用情况检查（只读）
+bash "$SK/scripts/check-session.sh" --audit
 ```
 
 ## 装完告诉用户

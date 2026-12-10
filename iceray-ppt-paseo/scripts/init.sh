@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 初始化 iceray-ppt-paseo 工作区，并预检 paseo、三模型与本地 PPT/PDF 工具链。
+# 初始化 iceray-ppt-paseo 工作区，并预检 paseo、三模型、会话状态与本地 PPT/PDF 工具链。
 # 用法: init.sh [工作根目录，默认当前目录]
 set -u
 
@@ -33,6 +33,12 @@ else
   echo "[info] 当前目录不是 git 仓库（非代码工作目录常见情况，正常继续）"
 fi
 
+existing="$(IP_PROJECT="$PROJECT" bash "$SKILL_DIR/scripts/workdir.sh" list 2>/dev/null || true)"
+case "$existing" in ""|"（"*) ;; *)
+  echo "[info] 已有的工人工作文件夹:"
+  printf '%s\n' "$existing" | sed 's/^/         /' ;;
+esac
+
 # 2. 预检 Paseo 与三模型
 if ! command -v paseo >/dev/null 2>&1; then
   echo "[FAIL] 找不到 paseo 命令"; exit 1
@@ -62,11 +68,14 @@ chk_model "主驾/写手" "neon"     "gemini-4-neon"    "$ag_models"
 chk_model "速审/补洞" "deepseek" "deepseek-flash"   "$claude_models"
 chk_model "审美精修"  "fable"    "Claude Fable 5.2" "$claude_models"
 
-# 3. 预检本地 PPT / PDF / 图像工具链
+# 3. 检查主驾会话状态（防 Paseo 会话共享陷阱）
+bash "$SKILL_DIR/scripts/check-session.sh" --caller || true
+
+# 4. 预检本地 PPT / PDF / 图像工具链
 echo "--- 本地 PPT/PDF 工具链 ---"
 if command -v python3 >/dev/null 2>&1; then
   python3 -c '
-for mod, label in [("pptx", "python-pptx"), ("PIL", "Pillow"), ("fitz", "PyMuPDF"), ("matplotlib", "matplotlib")]:
+for mod, label in [("pptx", "python-pptx"), ("PIL", "Pillow"), ("pymupdf", "PyMuPDF"), ("matplotlib", "matplotlib")]:
     try:
         __import__(mod)
         print(f"[ok]   Python {label}")
@@ -85,7 +94,7 @@ for cmd in pdftoppm soffice libreoffice node npx; do
   fi
 done
 
-# 4. 检查是否有遗留运行中的工人
+# 5. 检查是否有遗留运行中的工人
 running="$(paseo ls --label ip=worker --json 2>/dev/null | jq -r '.[] | select(.status=="running") | "\(.shortId) \(.name)"' 2>/dev/null || true)"
 if [ -n "$running" ]; then
   echo "[info] 仍在运行的 iceray-ppt-paseo 工人:"

@@ -54,8 +54,10 @@ bash iceray-skill/install.sh --agents iceray-ppt-paseo
 
 ```text
 SKILL.md                               主工作流与硬规则（paseo skill 格式）
-scripts/init.sh                        初始化 .iceray-ppt/、预检 paseo / 三模型 / 本地 PPT 工具链
-scripts/dispatch.sh                    经 paseo run 派工（deepseek / neon / fable），含会话隔离校验与 Fable 预算日志
+scripts/init.sh                        初始化 .iceray-ppt/、预检 paseo / 三模型 / 会话状态 / 本地 PPT 工具链
+scripts/dispatch.sh                    经 paseo run 派工（deepseek / neon / fable / profile），含独立工作目录、会话隔离校验与 Fable 预算日志
+scripts/workdir.sh                     管理工人独立工作文件夹 .iceray-ppt/workdirs/<名字>/ 与 TASK.md（防撞名与合并登记）
+scripts/check-session.sh               核对 Claude Code 子 agent 会话独立性（支持 <id> / --caller / --audit，避开 Paseo 会话陷阱）
 scripts/watch.sh                       守候子 agent（429 退避续做、卡死打断、共享会话保护）
 scripts/watch-bg.sh                    专为 Antigravity (Neon) 封装的 setsid 脱离式后台守候与自动回调
 templates/ledger.md                    任务进度与 Fable 预算账本模板

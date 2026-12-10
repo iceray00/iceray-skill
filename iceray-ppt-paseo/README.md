@@ -9,7 +9,7 @@
                                                                ▼
 主驾  Neon (antigravity / gemini-4-neon high)
       通读资料 → 说人话写故事线与论据 → 终审锁稿 → 可选配套工具/图表
-      → 找模板与圈注配图 → 产出内容完整的初版 PPT (v1) → 打包瘦身交接包 → 验收交付
+      → 选定视觉底子与圈注配图 → 产出内容完整的初版 PPT (v1) → 打包瘦身交接包 → 验收交付
           │ paseo run (多次/并行，极便宜)        │ paseo run (最后一公里，严控单次)
           ▼                                      ▼
 速审  DeepSeek (claude / deepseek-flash max)   美术总监  Fable 5.2 (claude / Claude Fable 5.2 high)

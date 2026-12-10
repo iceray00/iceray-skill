@@ -62,6 +62,7 @@ templates/ledger.md                    任务进度与 Fable 预算账本模板
 templates/evidence-matrix.md           通用论据与素材出处核验表模板
 templates/deepseek-audit-brief.md      DeepSeek 交叉审阅 / 补洞 / 预检 Brief 模板
 templates/fable-refine-brief.md        Fable 5.2 最后一公里视觉精修 Brief 模板
-references/ppt-pipeline-and-aesthetic.md  代码化 PPT 管线、配速、圈注与视觉精修清单
+assets/thu-templates/                  内置清华标准 16:9 模板（仅用户明确要求“用清华模板”时按需选用，默认不强套）
+references/ppt-pipeline-and-aesthetic.md  代码化 PPT 管线、配速、圈注与去 AI 味视觉精修清单
 references/fable-cost-guardrails.md    Fable 5.2 极简上下文打包规范与 Tier 1/2/3 决策树
 ```

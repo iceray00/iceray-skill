@@ -2,7 +2,7 @@
 name: iceray-ppt-paseo
 description: >-
   用 paseo 编排的三模型协同做 PPT 工作流（通用场景：汇报、答辩、大作业、论文精读、技术方案、调研路演等）。
-  Neon（antigravity/gemini-4-neon high）当主驾：通读资料、说人话写作、核验依据、按需写配套脚本/工具、选定视觉底子与素材并做出内容完整的初版 PPT（v1）；
+  Neon（antigravity/gemini-4-neon high）当主驾：通读资料、说人话写作、核验依据、按需写配套脚本/工具、选定视觉底子与素材并全力做出可直接上台的高水准初版 PPT（v1）；
   DeepSeek（claude/deepseek-flash max）当极速审稿员与补洞手：速度飞快且极便宜，负责交叉审阅、补充盲区、事实核查与低成本预检/终检；
   Fable 5.2（claude/Claude Fable 5.2 high）价格极贵，严格只在最后一公里出场，发挥顶级审美对初版 PPT 做视觉精修（Refine），绝不从头做 PPT。
   当用户需要做高质量 PPT、或输入 /iceray-ppt-paseo、或提到“Neon 做初版 + DeepSeek 审查 + Fable 精修 PPT”时使用。
@@ -28,9 +28,9 @@ argument-hint: "[--tier 1|2|3] [--auto-fable] [--minutes <时长>] <主题、要
 
 | 角色 | 派工参数 | Paseo 配置 | 核心特长 | 负责什么 | 严禁做什么 |
 |---|---|---|---|---|---|
-| **主驾 / 写手**：Neon | `neon` | `antigravity` / `gemini-4-neon`<br>thinking `high`，mode `full-access` | 说人话、量大管饱、长文本消化强、写作与结构化叙事极佳、性价比高 | **默认当前主会话**；通读资料、定角度与故事线、终审证据、按需写配套小工具/数据分析脚本、选定合适视觉底子与圈注配图、写讲稿、**产出内容 100% 完整的初版 PPT (`v1`)**、打包瘦身交接包、验收终稿 | 不把未定稿或有低级错误的草稿直接扔给 Fable |
+| **主驾 / 写手**：Neon | `neon` | `antigravity` / `gemini-4-neon`<br>thinking `high`，mode `full-access` | 说人话、量大管饱、长文本消化强、写作与结构化叙事极佳、性价比高 | **默认当前主会话**；通读资料、定角度与故事线、终审证据、按需写配套小工具/数据分析脚本、选定高审美视觉底子与高清圈注配图、写讲稿、**以“可直接上台汇报的准终稿”标准全力做出高水准 `v1` PPT**、打包瘦身交接包、验收终稿 | **绝不抱着“反正只是初稿后面有 Fable 兜底”的心态敷衍排版**；不把未定稿或糙版扔给 Fable |
 | **速审员 / 补洞手**：DeepSeek | `deepseek` | `claude` / `deepseek-flash`<br>thinking `max`，mode `bypassPermissions` | **速度飞快、极便宜**、适合多角度挑刺、并行补洞、机械核对 | 独立复读原始资料补盲区、逐条核查事实与逻辑漏洞、快速整理/抽取数据、**送 Fable 前给 PPT v1 做低成本预检**、Fable 交卷后做终版事实与页码核对 | 不负责高阶视觉审美重设计 |
-| **美术总监**：Fable 5.2 | `fable` | `claude` / `Claude Fable 5.2`<br>thinking `high`，mode `bypassPermissions` | **审美天花板**（版式节奏、信息层级、学术/专业配色、克制留白、信息图与视觉叙事） | **仅在最后一公里出场**：对内容已完全锁定的初版 PPT (`v1`) 做**单轮视觉审美精修（Refine）**，把 70 分初版抬到 95+ 分 | **绝不从头做 PPT**；绝不读大批原始 PDF/文档；绝不做调研、写初稿、写业务代码；绝不为改错别字或调数字被再次唤醒 |
+| **美术总监**：Fable 5.2 | `fable` | `claude` / `Claude Fable 5.2`<br>thinking `high`，mode `bypassPermissions` | **审美天花板**（版式节奏、信息层级、学术/专业配色、克制留白、信息图与视觉叙事） | **仅在最后一公里出场**：在 Neon 高水准 `v1` 成品的基础上做**单轮大师级视觉升维与精雕（Refine）**，把 85~90 分准终稿抬升到 98 分天花板水准 | **绝不从头做 PPT**；绝不把昂贵 token 浪费在替 Neon 修基础对齐/丑配色上；绝不读大批原始 PDF/文档；绝不为改错别字或调数字被再次唤醒 |
 
 > 如果当前主会话不是 Neon（例如用户在 Fable 会话里触发本 skill），先提醒用户一次「本流程推荐用 Neon 当主驾最省钱」，再把重活经 `dispatch.sh ... neon` 派给 Neon，避免昂贵模型长期空转。
 
@@ -40,7 +40,7 @@ argument-hint: "[--tier 1|2|3] [--auto-fable] [--minutes <时长>] <主题、要
 
 Fable 5.2 与 Neon / DeepSeek **不在同一价格数量级**，以下规则为硬性红线：
 
-1. **绝不从头做 PPT，内容不锁不请 Fable**：必须等大纲与论据锁定、DeepSeek 交叉审阅与 v1 预检全部通过、配图素材与视觉方向就位、错别字与明显排版溢出已由 Neon 清干净后，才进入 Phase 4。
+1. **绝不从头做 PPT，高标准 `v1` 未达标不请 Fable**：Neon 必须先把 `v1` 做到**可直接上台汇报的 85~90 分准终稿水准**（内容论据锁稿、DeepSeek 预检过关、视觉底子干净、留白对齐严谨、无重叠溢出、图表与圈注清晰），绝不把粗糙半成品扔给 Fable 擦屁股。起点越高，Fable 才越省钱、越能做出惊艳上限。
 2. **极简投喂（Context Diet）**：召唤 Fable 前，Neon 必须把所需内容精简打包到 `.iceray-ppt/fable_handoff/`（规范见 `$SK/references/fable-cost-guardrails.md`）：只放 v1 PPT 源码/脚本、v1 每页 PNG 渲染图、实际用到的配图素材（以及可选的模板/角标 Logo 文件）、以及 ≤150 行的 `HANDOFF.md`。**严禁**让 Fable 读取大体积原始 PDF、全量资料库或过程草稿。
 3. **分档控制成本，动用前先确认**（除非用户显式传了 `--auto-fable`）：进入 Phase 4 前向用户简报交接包内容与推荐档位，确认后再派工：
    - **Tier 1（极省钱·样板间模式）**：Fable 只定整套视觉设计规范 + 改造母版 + 精修 **2~3 张最核心标杆页**（如封面、核心架构/方法页、重磅数据/证据对比页）；剩余常规页由 **Neon 严格沿用标杆页样式批量统一**。
@@ -119,9 +119,9 @@ Fable 5.2 与 Neon / DeepSeek **不在同一价格数量级**，以下规则为�
 
 ---
 
-### Phase 3：终审锁稿 + 可选配套产出 + PPT 初版 `v1` + 预检（Neon 主导，DeepSeek 预检）
+### Phase 3：终审锁稿 + 可选配套产出 + 高水准 PPT `v1`（准终稿标准）+ 预检（Neon 主导，DeepSeek 预检）
 
-目标是把内容、证据、素材与逻辑打磨到 **100% 锁稿状态**，让初版 PPT (`v1`) 达到**内容 100 分、叙事 100 分、基础排版 65~75 分**。
+**核心心态红线**：不要把 `v1` 当成“凑合能看、等 Fable 来救的草稿”！Neon 必须按照**“哪怕没有 Fable、这一版直接拿上台就能拿高分”的 85~90 分准终稿标准**全力打磨 `v1`——内容 100 分、叙事 100 分、视觉与排版也做到 Neon 自身能力的最高水准。只有 `v1` 足够扎实、克制、干净，Fable 才能把全部昂贵算力花在真正的画龙点睛与艺术级升维上，而不是浪费钱修基础毛病！
 
 1. **证据终审与锁稿（Neon）**：
    - 亲自对照原始资料复核 DeepSeek 的每条质疑与补充（不盲信二手结论）；
@@ -136,10 +136,11 @@ Fable 5.2 与 Neon / DeepSeek **不在同一价格数量级**，以下规则为�
    - 裁切高分辨率原图/截图，并做好清晰的重点圈注（高对比红/强调色方框、局部放大对比、箭头标注）；
    - 如需引入特定 PPT 绘图参考或已有审美 skill（如学术图表去 AI 味规范），提炼最核心的 5~10 条要求放进后续 `HANDOFF.md`（详见 `$SK/references/ppt-pipeline-and-aesthetic.md`）。
 
-4. **制作初版 PPT `v1` + 口语讲稿（Neon）**：
-   - 读 `$SK/references/ppt-pipeline-and-aesthetic.md` 选择**代码驱动管线**（优先 `python-pptx` 脚本生成，可直接加载 `.pptx` 模板母版、源码清晰、极方便 Fable 精修；若无需 `.pptx` 模板也可走 HTML/Slidev/Marp）；
-   - 严格匹配展示时长与信息密度：说人话、短句化、一页一个核心信息，绝不把整段论文/报告直接贴进幻灯片；
-   - 产出 `ppt_v1/build_ppt.py`（或对应源码）、`ppt_v1/slides_v1.pptx`、`ppt_v1/speaker_notes.md`，并导出每页 PNG 预览到 `ppt_v1/previews/`（无 LibreOffice 时参考 `$SK/references/ppt-pipeline-and-aesthetic.md` 的替代检查方案）。
+4. **全力制作高水准准终稿 PPT `v1` + 口语讲稿（Neon）**：
+   - **完整执行 `$SK/references/ppt-pipeline-and-aesthetic.md`（包括第 5 节的审美清单！）**——不要把色彩克制、留白呼吸、去 AI 卡片味、结论型标题、版式节奏变化都留给 Fable，Neon 在 `v1` 阶段就必须全部认真落地；
+   - 选择**代码驱动管线**（优先 `python-pptx` 脚本生成，代码模块化封装色板/字体/栅格工具函数，每页独立函数，方便 Fable 直接在干净架构上精雕；也可按需选 HTML/Slidev/Marp）；
+   - 严格匹配展示时长与信息密度：说人话、短句化、一页一个核心结论，图文比例舒适，零文字重叠/截断/图片拉伸；
+   - 产出 `ppt_v1/build_ppt.py`（或对应源码）、`ppt_v1/slides_v1.pptx`、`ppt_v1/speaker_notes.md`，并导出每页 PNG 预览到 `ppt_v1/previews/`（无 LibreOffice 时跑几何/溢出审计脚本），**Neon 自己先逐页检查修到满意**。
 
 5. **送 Fable 前的低成本预检（派 DeepSeek）**：
    - 派 `deepseek` 速检 `ppt_v1/`：核对数字与引文 100% 忠实于 `evidence_locked.md`、查错别字与标点、核算讲稿时长（约 170~190 字/分钟）、标出单页文字过密或逻辑不顺处；
